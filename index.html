@@ -20,7 +20,8 @@
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
@@ -33,8 +34,6 @@
     justify-content: center;
     position: relative;
     color: var(--text);
-    min-height: 100vh;
-    padding: 24px 0;
   }
 
   @keyframes gradientShift {
@@ -79,6 +78,7 @@
     text-align: center;
     box-shadow: 0 20px 60px rgba(224, 68, 127, 0.25);
     border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: transform 0.3s ease;
   }
 
   .emoji-top {
@@ -94,13 +94,6 @@
 
   h1 {
     font-size: 2rem;
-    margin: 0 0 8px;
-    color: var(--accent-dark);
-    line-height: 1.3;
-  }
-
-  h2 {
-    font-size: 1.5rem;
     margin: 0 0 8px;
     color: var(--accent-dark);
     line-height: 1.3;
@@ -134,18 +127,6 @@
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .primary-btn {
-    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-    color: white;
-    box-shadow: 0 8px 20px rgba(224, 68, 127, 0.4);
-    transition: all 0.25s ease;
-  }
-
-  .primary-btn:hover {
-    transform: scale(1.06);
-    box-shadow: 0 10px 26px rgba(224, 68, 127, 0.5);
-  }
-
   #yesBtn {
     background: linear-gradient(135deg, var(--accent), var(--accent-dark));
     color: white;
@@ -169,15 +150,19 @@
     position: fixed;
   }
 
-  .screen {
+  .success-screen {
     display: none;
     flex-direction: column;
     align-items: center;
     animation: popIn 0.5s ease;
   }
 
-  .screen.show {
+  .success-screen.show {
     display: flex;
+  }
+
+  .ask-screen.hide {
+    display: none;
   }
 
   @keyframes popIn {
@@ -185,73 +170,11 @@
     100% { transform: scale(1); opacity: 1; }
   }
 
-  .screen .emoji-top {
-    font-size: 60px;
+  .success-screen .emoji-top {
+    font-size: 64px;
   }
 
-  .date-pill {
-    background: linear-gradient(135deg, #fff0f7, #fde3ef);
-    border: 2px solid var(--pink-3);
-    border-radius: 18px;
-    padding: 16px 24px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--accent-dark);
-    margin-bottom: 28px;
-  }
-
-  .option-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    width: 100%;
-    margin-bottom: 8px;
-  }
-
-  .option-grid.two-col {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .option-btn {
-    background: rgba(255, 255, 255, 0.9);
-    border: 2px solid #f0c0d4;
-    color: var(--text);
-    border-radius: 16px;
-    padding: 16px 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .option-btn:hover {
-    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(224, 68, 127, 0.35);
-  }
-
-  .option-btn .opt-emoji {
-    font-size: 1.8rem;
-  }
-
-  .summary-box {
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 16px;
-    padding: 18px 22px;
-    margin: 4px 0 28px;
-    text-align: left;
-    width: 100%;
-  }
-
-  .summary-box div {
-    padding: 6px 0;
-    font-size: 1rem;
-  }
-
-  .summary-box b {
+  .success-screen h1 {
     color: var(--accent-dark);
   }
 
@@ -284,78 +207,25 @@
 <div class="hearts" id="hearts"></div>
 
 <div class="card">
-
-  <!-- Screen 1: the ask -->
-  <div class="screen show" id="askScreen">
+  <div class="ask-screen" id="askScreen">
     <div class="emoji-top">💌</div>
     <h1>Kandu, will you go out with me?</h1>
     <p class="sub">I made you a whole website because texting felt too small for this question.</p>
     <div class="buttons">
-      <button id="yesBtn" onclick="goTo('askScreen', 'dateScreen')">Yes 💕</button>
+      <button id="yesBtn" onclick="sayYes()">Yes 💕</button>
       <button id="noBtn" onmouseover="dodge()" ontouchstart="dodge(event)">No</button>
     </div>
     <div class="no-count" id="noCount"></div>
   </div>
 
-  <!-- Screen 2: proposed date -->
-  <div class="screen" id="dateScreen">
+  <div class="success-screen" id="successScreen">
     <div class="emoji-top">🎉</div>
     <h1>Yay! It's a date!</h1>
-    <p class="sub">I already picked the day, Kandu — just say the word.</p>
-    <div class="date-pill" id="dateText">Saturday, August 22nd · 7:00 PM</div>
-    <div class="buttons">
-      <button class="primary-btn" onclick="goTo('dateScreen', 'typeScreen')">Sounds perfect →</button>
-    </div>
+    <p class="sub">Can't wait, Kandu. I'll text you the details 💖</p>
   </div>
-
-  <!-- Screen 3: type of date -->
-  <div class="screen" id="typeScreen">
-    <div class="emoji-top">✨</div>
-    <h2>What are you in the mood for?</h2>
-    <p class="sub">Pick whatever sounds best to you.</p>
-    <div class="option-grid">
-      <button class="option-btn" onclick="chooseType('Dinner 🍽️', true)">
-        <span class="opt-emoji">🍽️</span> Dinner
-      </button>
-      <button class="option-btn" onclick="chooseType('A Walk 🚶‍♀️', false)">
-        <span class="opt-emoji">🚶‍♀️</span> Walk
-      </button>
-      <button class="option-btn" onclick="chooseType('A Movie 🎬', false)">
-        <span class="opt-emoji">🎬</span> Movie
-      </button>
-    </div>
-  </div>
-
-  <!-- Screen 4: cuisine (only if dinner) -->
-  <div class="screen" id="cuisineScreen">
-    <div class="emoji-top">🍜</div>
-    <h2>What kind of cuisine?</h2>
-    <p class="sub">Whatever you're craving.</p>
-    <div class="option-grid two-col">
-      <button class="option-btn" onclick="chooseCuisine('Italian 🍝')"><span class="opt-emoji">🍝</span> Italian</button>
-      <button class="option-btn" onclick="chooseCuisine('Mexican 🌮')"><span class="opt-emoji">🌮</span> Mexican</button>
-      <button class="option-btn" onclick="chooseCuisine('Japanese 🍣')"><span class="opt-emoji">🍣</span> Japanese</button>
-      <button class="option-btn" onclick="chooseCuisine('Indian 🍛')"><span class="opt-emoji">🍛</span> Indian</button>
-      <button class="option-btn" onclick="chooseCuisine('Thai 🍜')"><span class="opt-emoji">🍜</span> Thai</button>
-      <button class="option-btn" onclick="chooseCuisine('Surprise me 🎲')"><span class="opt-emoji">🎲</span> Surprise me</button>
-    </div>
-  </div>
-
-  <!-- Screen 5: final summary -->
-  <div class="screen" id="finalScreen">
-    <div class="emoji-top">💖</div>
-    <h1>It's official!</h1>
-    <div class="summary-box" id="summaryBox"></div>
-    <p class="sub" style="margin-bottom:0;">Can't wait, Kandu. I'll handle the rest 💕</p>
-  </div>
-
 </div>
 
 <script>
-  // ---- Easy to edit ----
-  const PROPOSED_DATE_TEXT = "Saturday, August 22nd · 7:00 PM";
-  document.getElementById('dateText').textContent = PROPOSED_DATE_TEXT;
-
   // Floating background hearts
   const heartsContainer = document.getElementById('hearts');
   const heartEmojis = ['💗', '💕', '💖', '💓', '💞'];
@@ -407,49 +277,15 @@
     yesBtn.style.transform = `scale(${scale})`;
   }
 
-  // ---- Screen flow ----
-  let chosenType = '';
-  let chosenCuisine = '';
-
-  function goTo(fromId, toId) {
-    if (fromId) document.getElementById(fromId).classList.remove('show');
-    document.getElementById(toId).classList.add('show');
-    if (toId === 'dateScreen') launchConfetti();
-  }
-
-  function chooseType(label, needsCuisine) {
-    chosenType = label;
-    if (needsCuisine) {
-      goTo('typeScreen', 'cuisineScreen');
-    } else {
-      showFinal();
-    }
-  }
-
-  function chooseCuisine(label) {
-    chosenCuisine = label;
-    showFinal();
-  }
-
-  function showFinal() {
-    const fromId = chosenCuisine ? 'cuisineScreen' : 'typeScreen';
-    document.getElementById(fromId).classList.remove('show');
-
-    const box = document.getElementById('summaryBox');
-    let html = `<div>📅 <b>When:</b> ${PROPOSED_DATE_TEXT}</div>`;
-    html += `<div>💫 <b>What:</b> ${chosenType}</div>`;
-    if (chosenCuisine) {
-      html += `<div>🍴 <b>Cuisine:</b> ${chosenCuisine}</div>`;
-    }
-    box.innerHTML = html;
-
-    document.getElementById('finalScreen').classList.add('show');
+  function sayYes() {
+    document.getElementById('askScreen').classList.add('hide');
+    document.getElementById('successScreen').classList.add('show');
     launchConfetti();
   }
 
   function launchConfetti() {
     const colors = ['#ff5fa2', '#ffb6d9', '#e8d5ff', '#ffd6e8', '#ff8fc7'];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 120; i++) {
       const c = document.createElement('div');
       c.className = 'confetti';
       const size = 6 + Math.random() * 8;
